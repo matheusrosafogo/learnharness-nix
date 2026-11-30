@@ -1,7 +1,8 @@
 # LearnHarness para Nix/NixOS
 
-Empacota o **LearnHarness 0.6.1** (`LearnHarness-0.6.1-amd64.deb`) como um
-pacote Nix, com um módulo NixOS para instalação declarativa.
+Empacota o **LearnHarness** (`LearnHarness-<versão>-amd64.deb`, release oficial
+mais recente) como um pacote Nix, com um módulo NixOS para instalação
+declarativa.
 
 O `.deb` **não** fica no repositório: ele é baixado do release oficial via
 `fetchurl`, com hash fixo. Isso mantém o repositório pequeno e compatível com o
@@ -118,24 +119,24 @@ nix profile install github:matheusrosafogo/learnharness-nix
 
 ## Atualizar a versão
 
-1. Descubra a nova tag no repositório
-   [amosblomqvist/learnharness](https://github.com/amosblomqvist/learnharness/releases).
-2. Atualize a URL em `package.nix` (`/v0.6.1/` e `version`).
-3. Recalcule o hash:
+O workflow `.github/workflows/update.yml` roda diariamente (e sob demanda em
+**Actions → Update LearnHarness → Run workflow**). Ele usa `nix-update` para:
 
-   ```bash
-   nix-prefetch-url --type sha256 \
-     https://github.com/amosblomqvist/learnharness/releases/download/v0.6.1/LearnHarness-0.6.1-amd64.deb
-   ```
+1. consultar o release mais recente em
+   [amosblomqvist/learnharness](https://github.com/amosblomqvist/learnharness/releases);
+2. atualizar `version` e o `hash` em `package.nix`;
+3. buildar o pacote (`--build`) para validar o novo `.deb`;
+4. commitar e dar push.
 
-   Converta para SRI com:
+Se o build falhar, o workflow falha **sem** push (o GitHub notifica o dono do
+repositório) e a versão antiga continua válida.
 
-   ```bash
-   nix hash convert --hash-algo sha256 --to sri <hash-base32>
-   ```
+Para fazer o bump manualmente:
 
-4. Atualize `version` e o `hash` em `package.nix`.
-5. Valide com `nix build` e `nix flake check`.
+```bash
+nix run nixpkgs#nix-update -- --flake --build --commit learnharness
+git push
+```
 
 ## Como o pacote funciona
 
@@ -165,8 +166,6 @@ nix profile install github:matheusrosafogo/learnharness-nix
   a atualização automática em **Settings → General** no app.
 - Se o sandbox do Chromium reclamar em algum sistema sem user namespaces, rode
   `learnharness --no-sandbox` como alternativa.
-- O hash do `.deb` do release oficial é
-  `sha256-LIZbewtw8c6p/EBVivA5l2i3uZZFf7b4HWKLLdJCzl0=`.
 - Licença do pacote upstream: AGPL-3.0-only (binário, `sourceProvenance =
   binaryNativeCode`).
 

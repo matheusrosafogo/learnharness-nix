@@ -1,0 +1,55 @@
+name: Update LearnHarness
+
+# Checks the upstream GitHub release once a day, bumps `version` and the
+# `fetchurl` hash in package.nix, builds the package to validate it, and pushes
+# the commit. The NixOS configuration consumes this flake via
+# `builtins.getFlake`, so `nixos-rebuild --refresh` picks the new commit up.
+on:
+  schedule:
+    # GitHub cron is UTC and runs may be delayed at peak times.
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump version and hash
+        id: bump
+        # --build aborts (and the job fails, without pushing) if the new .deb
+        # no longer builds. Scheduled failures are reported to the repository
+        # owner by GitHub.
+        run: |
+          before=$(git rev-parse HEAD)
+          nix run nixpkgs#nix-update -- \
+            --flake --build --commit learnharness
+          if [ "$(git rev-parse HEAD)" = "$before" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push
+        if: steps.bump.outputs.changed == 'true'
+        run: git push

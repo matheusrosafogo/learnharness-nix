@@ -139,7 +139,7 @@ stdenv.mkDerivation {
   inherit pname version;
 
   # O .deb oficial tem ~144 MB e não é versionado no repositório. O hash
-  # corresponde ao asset LearnHarness-0.6.1-amd64.deb do release v0.6.1.
+  # corresponde ao asset LearnHarness-${version}-amd64.deb do release atual.
   src = fetchurl {
     url = "https://github.com/amosblomqvist/learnharness/releases/download/v${version}/LearnHarness-${version}-amd64.deb";
     hash = "sha256-LIZbewtw8c6p/EBVivA5l2i3uZZFf7b4HWKLLdJCzl0=";
