@@ -69,7 +69,7 @@
 
 let
   pname = "learnharness";
-  version = "0.9.1";
+  version = "0.9.2";
 
   # Bibliotecas usadas pelo binário do Electron e por dlopen em runtime.
   runtimeLibs = [
@@ -142,7 +142,7 @@ stdenv.mkDerivation {
   # corresponde ao asset LearnHarness-${version}-amd64.deb do release atual.
   src = fetchurl {
     url = "https://github.com/amosblomqvist/learnharness/releases/download/v${version}/LearnHarness-${version}-amd64.deb";
-    hash = "sha256-eoDyOXzx5Uq1QMcX8OoJ1DXNT/tDgDuQJIgpNfDj5p8=";
+    hash = "sha256-QS0yveINgLhhqurMv6AtFD8DLmzmOjDSNLIYT1wQtmw=";
   };
 
   nativeBuildInputs = [
